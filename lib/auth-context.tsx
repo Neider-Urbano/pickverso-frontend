@@ -1,0 +1,89 @@
+"use client";
+
+import {
+  useState,
+  useEffect,
+  ReactNode,
+  useContext,
+  createContext,
+} from "react";
+import { authApi, Role, User } from "./api/AuthApi";
+import { LocalStorageItem } from "./utils/local-storage.util";
+
+interface AuthContextType {
+  isAuth: boolean;
+  loading: boolean;
+  user: User | null;
+  isTipster: boolean;
+  token: string | null;
+  logout: () => void;
+  login: (email: string, password: string) => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextType | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  // Recuperar sesión del localStorage al cargar
+  useEffect(() => {
+    const init = async () => {
+      const savedToken = localStorage.getItem(LocalStorageItem.PV_TOKEN);
+
+      if (!savedToken) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const res = await authApi.me(savedToken);
+
+        setUser(res.data.user);
+        setToken(savedToken);
+      } catch {
+        localStorage.removeItem(LocalStorageItem.PV_TOKEN);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    init();
+  }, []);
+
+  const login = async (email: string, password: string) => {
+    const res = await authApi.login({ email, password });
+    setUser(res.data.user);
+    setToken(res.data.token);
+    localStorage.setItem(LocalStorageItem.PV_TOKEN, res.data.token);
+  };
+
+  const logout = () => {
+    setUser(null);
+    setToken(null);
+    localStorage.removeItem(LocalStorageItem.PV_TOKEN);
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        loading,
+        login,
+        logout,
+        isAuth: !!user,
+        isTipster: user?.role === Role.TIPSTER,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth debe usarse dentro de AuthProvider");
+  return ctx;
+}
