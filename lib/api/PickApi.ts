@@ -51,7 +51,7 @@ export interface PaginatedPicks {
   pagination: Pagination;
 }
 
-export const picksApi = {
+export const PicksApi = {
   list: (
     params?: { tipsterId?: string; status?: string; page?: number },
     token?: string,

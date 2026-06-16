@@ -12,7 +12,7 @@ export interface Fixture {
   awayLogo: string;
 }
 
-export const fixturesApi = {
+export const FixturesApi = {
   search: (q: string, token: string) =>
     apiFetch<{ success: boolean; data: { fixtures: Fixture[] } }>(
       `/api/fixtures/search?q=${encodeURIComponent(q)}`,

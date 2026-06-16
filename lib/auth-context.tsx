@@ -7,7 +7,7 @@ import {
   useContext,
   createContext,
 } from "react";
-import { authApi, Role, User } from "./api/AuthApi";
+import { AuthApi, Role, User } from "./api/AuthApi";
 import { LocalStorageItem } from "./utils/local-storage.util";
 
 interface AuthContextType {
@@ -38,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       try {
-        const res = await authApi.me(savedToken);
+        const res = await AuthApi.me(savedToken);
 
         setUser(res.data.user);
         setToken(savedToken);
@@ -53,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = async (email: string, password: string) => {
-    const res = await authApi.login({ email, password });
+    const res = await AuthApi.login({ email, password });
     setUser(res.data.user);
     setToken(res.data.token);
     localStorage.setItem(LocalStorageItem.PV_TOKEN, res.data.token);

@@ -1,17 +1,63 @@
 @import "tailwindcss";
 
-/* ── Variables CSS para acceso directo ── */
-:root {
-  --bg: #0f1923;
-  --bg-card: #1a2e3b;
-  --accent: #00d4aa;
-  --danger: #ff4d4d;
-  --warn: #f5a623;
-  --text: #f5f7fa;
-  --muted: #8899aa;
-  --border: #1f3647;
+/* ── Tokens de PickVerso — Tailwind v4 ── */
+@theme {
+  /* Colores */
+  --color-bg: #0f1923;
+  --color-bg-card: #1a2e3b;
+  --color-bg-hover: #1f3647;
+  --color-accent: #00d4aa;
+  --color-accent-dim: #00a882;
+  --color-accent-glow: rgba(0, 212, 170, 0.15);
+  --color-danger: #ff4d4d;
+  --color-danger-dim: #cc3d3d;
+  --color-warn: #f5a623;
+  --color-text: #f5f7fa;
+  --color-text-muted: #8899aa;
+  --color-text-faint: #4a5568;
+  --color-border: #1f3647;
+  --color-border-bright: #2d4a60;
+
+  /* Tipografía */
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  /* Border radius */
+  --radius-card: 12px;
+  --radius-pill: 9999px;
+
+  /* Sombras */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-accent-glow: 0 0 20px rgba(0, 212, 170, 0.2);
+
+  /* Animaciones */
+  --animate-fade-in: fadeIn 0.3s ease-out;
+  --animate-slide-up: slideUp 0.3s ease-out;
+  --animate-pulse-slow: pulse 3s ease-in-out infinite;
 }
 
+/* ── Keyframes ── */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Base ── */
 * {
   box-sizing: border-box;
   padding: 0;
@@ -20,22 +66,22 @@
 
 html,
 body {
-  background-color: var(--bg);
-  color: var(--text);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Scrollbar personalizada */
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg);
+  background: var(--color-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
+  background: var(--color-border);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -47,20 +93,20 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Estado de picks */
+/* Estados de picks */
 .status-won {
-  color: var(--accent);
+  color: var(--color-accent);
 }
 .status-lost {
-  color: var(--danger);
+  color: var(--color-danger);
 }
 .status-pending {
-  color: var(--warn);
+  color: var(--color-warn);
 }
 .status-locked {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .status-void {
-  color: var(--muted);
+  color: var(--color-text-muted);
   opacity: 0.6;
 }

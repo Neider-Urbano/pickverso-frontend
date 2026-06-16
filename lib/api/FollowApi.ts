@@ -2,7 +2,7 @@ import { apiFetch } from "./api";
 import { PaginatedPicks } from "./PickApi";
 import { TipsterProfile } from "./TipsterApi";
 
-export const followsApi = {
+export const FollowsApi = {
   follow: (tipsterId: string, token: string) =>
     apiFetch(`/api/follows/${tipsterId}`, { method: "POST", token }),
 

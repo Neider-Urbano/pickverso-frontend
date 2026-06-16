@@ -17,7 +17,7 @@ export interface User {
   createdAt: string;
 }
 
-export const authApi = {
+export const AuthApi = {
   register: (body: {
     email: string;
     username: string;
