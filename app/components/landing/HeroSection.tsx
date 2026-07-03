@@ -7,16 +7,7 @@ export default function HeroSection() {
       <div className="absolute inset-0 bg-gradient-to-br from-accent/5 via-bg to-bg pointer-events-none" />
 
       {/* Grid decorativo de fondo */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-5"
-        style={{
-          backgroundImage: `
-            linear-gradient(#00D4AA 1px, transparent 1px),
-            linear-gradient(90deg, #00D4AA 1px, transparent 1px)
-          `,
-          backgroundSize: "40px 40px",
-        }}
-      />
+      <div className="absolute inset-0 pointer-events-none opacity-5" />
 
       <div className="relative mx-auto max-w-6xl px-4 py-20 md:py-32">
         <div className="max-w-3xl">

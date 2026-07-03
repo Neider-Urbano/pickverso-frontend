@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { usePathname } from "next/navigation";
+import { useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { HIDDEN_NAVBAR_PREFIXES } from "@/lib/utils/routes.utils";
+import { LogOut } from "lucide-react";
 
 export default function Navbar() {
+  const router = useRouter();
   const pathname = usePathname();
   const { user, logout, isAuth, isTipster } = useAuth();
 
@@ -23,24 +26,21 @@ export default function Navbar() {
     return true;
   });
 
+  const isHiddenNavbarRoute = useMemo(
+    () => HIDDEN_NAVBAR_PREFIXES.some((prefix) => pathname.startsWith(prefix)),
+    [pathname],
+  );
+
+  if (isHiddenNavbarRoute) {
+    return null;
+  }
+
   return (
     <nav className="sticky top-0 z-50 border-b border-border bg-bg/90 backdrop-blur-sm">
       <div className="mx-auto max-w-6xl px-4">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group">
-            {/* Estrella SVG — concepto de logo elegido */}
-            <svg
-              width="28"
-              height="28"
-              viewBox="0 0 28 28"
-              className="text-accent transition-transform group-hover:scale-110"
-            >
-              <polygon
-                points="14,2 17,10 26,10 19,15.5 21.5,24 14,19 6.5,24 9,15.5 2,10 11,10"
-                fill="currentColor"
-              />
-            </svg>
             <span className="text-lg font-bold tracking-tight">
               Pick<span className="text-accent">Verso</span>
             </span>
@@ -52,8 +52,10 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`text-sm font-medium transition-colors hover:text-accent ${
-                  pathname === link.href ? "text-accent" : "text-text-muted"
+                className={`relative pb-1 text-sm font-medium transition-colors hover:text-accent ${
+                  pathname === link.href
+                    ? "text-accent after:absolute after:left-0 after:-bottom-[1px] after:h-0.5 after:w-full after:rounded-full after:bg-accent"
+                    : "text-text-muted"
                 }`}
               >
                 {link.label}
@@ -64,18 +66,29 @@ export default function Navbar() {
           {/* Auth — desktop */}
           <div className="hidden items-center gap-3 md:flex">
             {isAuth ? (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1 rounded-pill border border-border py-1 pl-1 pr-1.5">
                 <Link
                   href={`/tipsters/${user?.username}`}
-                  className="text-sm font-medium text-text-muted hover:text-accent transition-colors"
+                  className="group flex items-center gap-2 rounded-pill px-1.5 py-1 transition-colors hover:bg-surface"
                 >
-                  @{user?.username}
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 text-xs font-bold text-accent ring-1 ring-accent/30">
+                    {user?.username?.[0]?.toUpperCase()}
+                  </span>
+                  <span className="text-sm font-medium text-text transition-colors group-hover:text-accent">
+                    {user?.username}
+                  </span>
                 </Link>
+                <span className="h-5 w-px bg-border" />
                 <button
-                  onClick={logout}
-                  className="rounded-pill border border-border px-4 py-1.5 text-sm text-text-muted hover:border-danger hover:text-danger transition-colors"
+                  onClick={() => {
+                    logout();
+                    router.push("/");
+                  }}
+                  aria-label="Salir"
+                  title="Salir"
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-danger/10 hover:text-danger"
                 >
-                  Salir
+                  <LogOut size={15} strokeWidth={2} />
                 </button>
               </div>
             ) : (
@@ -135,17 +148,24 @@ export default function Navbar() {
                     <Link
                       href={`/tipsters/${user?.username}`}
                       onClick={() => setMenuOpen(false)}
-                      className="text-sm text-text-muted"
+                      className="flex items-center gap-2"
                     >
-                      @{user?.username}
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 text-xs font-bold text-accent ring-1 ring-accent/30">
+                        {user?.username?.[0]?.toUpperCase()}
+                      </span>
+                      <span className="text-sm font-medium text-text">
+                        {user?.username}
+                      </span>
                     </Link>
                     <button
                       onClick={() => {
                         logout();
                         setMenuOpen(false);
+                        router.push("/");
                       }}
-                      className="text-left text-sm text-danger"
+                      className="flex items-center gap-2 text-left text-sm text-danger"
                     >
+                      <LogOut size={15} strokeWidth={2} />
                       Cerrar sesión
                     </button>
                   </>

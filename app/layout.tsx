@@ -1,8 +1,16 @@
+// Styles
 import "./globals.css";
+
+// Core
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+
+// Components
 import Navbar from "./components/Navbar";
+
+// Providers
 import { AuthProvider } from "@/lib/auth-context";
+import { Providers } from "./providers/providers";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -37,8 +45,10 @@ export default function RootLayout({
     <html lang="es" className={inter.variable}>
       <body className="min-h-screen bg-bg text-text antialiased">
         <AuthProvider>
-          <Navbar />
-          {children}
+          <Providers>
+            <Navbar />
+            {children}
+          </Providers>
         </AuthProvider>
       </body>
     </html>

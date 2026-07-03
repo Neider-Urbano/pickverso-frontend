@@ -1,5 +1,6 @@
 "use client";
 
+// Core
 import {
   useState,
   useEffect,
@@ -7,7 +8,11 @@ import {
   useContext,
   createContext,
 } from "react";
+
+// Api
 import { AuthApi, Role, User } from "./api/AuthApi";
+
+// Utils
 import { LocalStorageItem } from "./utils/local-storage.util";
 
 interface AuthContextType {

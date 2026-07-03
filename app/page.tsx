@@ -1,3 +1,4 @@
+// Components
 import HeroSection from "./components/landing/HeroSection";
 import RankingSection from "./components/landing/RankingSection";
 import TodayFixtures from "./components/landing/TodayFixtures";

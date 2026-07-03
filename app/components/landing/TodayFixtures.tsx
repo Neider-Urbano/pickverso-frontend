@@ -265,31 +265,6 @@ export default function TodayFixtures() {
             })}
           </div>
         )}
-
-        {/* CTA final */}
-        {!loading && !error && totalFixtures > 0 && (
-          <div className="mt-12 text-center">
-            <p className="text-text-muted text-sm mb-4">
-              ¿Eres tipster? Publica tus pronósticos y construye tu reputación
-              verificada
-            </p>
-            <div className="flex items-center justify-center gap-4 flex-wrap">
-              <a
-                href="/register?role=TIPSTER"
-                className="rounded-pill bg-accent px-6 py-2.5 text-sm font-semibold text-bg hover:bg-accent-dim transition-colors"
-              >
-                Registrarme como tipster
-              </a>
-
-              <a
-                href="/register?role=BETTOR"
-                className="rounded-pill border border-border px-6 py-2.5 text-sm font-medium text-text-muted hover:border-accent hover:text-accent transition-colors"
-              >
-                Seguir tipsters
-              </a>
-            </div>
-          </div>
-        )}
       </div>
     </section>
   );
