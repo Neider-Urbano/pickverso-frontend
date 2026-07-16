@@ -13,10 +13,9 @@ export interface Fixture {
 }
 
 export const FixturesApi = {
-  search: (q: string, token: string) =>
+  search: (q: string) =>
     apiFetch<{ success: boolean; data: { fixtures: Fixture[] } }>(
       `/api/fixtures/search?q=${encodeURIComponent(q)}`,
-      { token },
     ),
 
   today: () =>

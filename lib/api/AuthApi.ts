@@ -15,6 +15,7 @@ export interface User {
   isVerified: boolean;
   subscriptionPrice?: number;
   createdAt: string;
+  updatedAt: string;
 }
 
 export const AuthApi = {
@@ -41,8 +42,6 @@ export const AuthApi = {
       },
     ),
 
-  me: (token: string) =>
-    apiFetch<{ success: boolean; data: { user: User } }>("/api/auth/me", {
-      token,
-    }),
+  me: () =>
+    apiFetch<{ success: boolean; data: { user: User } }>("/api/auth/me"),
 };

@@ -1,15 +1,22 @@
 "use client";
 
-import Link from "next/link";
+// Api
 import { Pick } from "@/lib/api/PickApi";
-import Avatar from "../components/Avatar";
 import { Pagination } from "@/lib/api/api";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/lib/auth-context";
-import PickCard from "../components/PickCard";
 import { FollowsApi } from "@/lib/api/FollowApi";
-import { TipsterProfile } from "@/lib/api/TipsterApi";
+import { ITipsterProfile } from "@/lib/api/TipsterApi";
+
+// Core
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+// Utilities
+import { useAuth } from "@/lib/auth-context";
+
+// Components
+import Avatar from "../components/Avatar";
+import PickCard from "../components/PickCard";
 
 // ── Skeleton ──────────────────────────────────────────────────────────
 
@@ -28,7 +35,7 @@ function FeedSkeleton() {
 
 // ── Card de tipster seguido ───────────────────────────────────────────
 
-function FollowingCard({ tipster }: { tipster: TipsterProfile }) {
+function FollowingCard({ tipster }: { tipster: ITipsterProfile }) {
   return (
     <Link
       href={`/tipsters/${tipster.username}`}
@@ -95,7 +102,7 @@ export default function FeedPage() {
   const router = useRouter();
   const { token, isAuth, loading: authLoading } = useAuth();
 
-  const [tipsters, setTipsters] = useState<TipsterProfile[]>([]);
+  const [tipsters, setTipsters] = useState<ITipsterProfile[]>([]);
   const [picks, setPicks] = useState<Pick[]>([]);
   const [pagination, setPagination] = useState<Pagination | null>(null);
   const [filter, setFilter] = useState<FeedFilter>("all");
@@ -117,7 +124,7 @@ export default function FeedPage() {
     setLoading(true);
     setError(null);
 
-    FollowsApi.feed(token)
+    FollowsApi.feed()
       .then((res) => {
         setTipsters(res.data.tipsters ?? []);
         setPicks(res.data.feed?.items ?? []);
@@ -177,7 +184,7 @@ export default function FeedPage() {
                     Aún no sigues a ningún tipster
                   </p>
                   <Link
-                    href="/"
+                    href="/ranking"
                     className="inline-block text-sm text-accent hover:underline font-medium"
                   >
                     Ver el ranking →
@@ -260,7 +267,7 @@ export default function FeedPage() {
                   tiempo real
                 </p>
                 <Link
-                  href="/"
+                  href="/tipsters"
                   className="rounded-pill bg-accent px-6 py-2.5 text-sm font-semibold text-bg hover:bg-accent-dim transition-colors"
                 >
                   Descubrir tipsters

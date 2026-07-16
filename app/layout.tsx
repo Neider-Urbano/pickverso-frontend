@@ -2,11 +2,13 @@
 import "./globals.css";
 
 // Core
+import { Toaster } from "sonner";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 
 // Components
 import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
 
 // Providers
 import { AuthProvider } from "@/lib/auth-context";
@@ -47,7 +49,9 @@ export default function RootLayout({
         <AuthProvider>
           <Providers>
             <Navbar />
+            <Toaster position="top-right" richColors />
             {children}
+            <Footer />
           </Providers>
         </AuthProvider>
       </body>

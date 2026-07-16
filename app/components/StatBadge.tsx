@@ -1,12 +1,20 @@
+"use client";
+
 interface StatBadgeProps {
   label: string;
   value: string | number;
-  type?: "yield" | "winrate" | "streak" | "picks" | "units" | "neutral";
+  type?:
+    | "yield"
+    | "winrate"
+    | "streak"
+    | "picks"
+    | "units"
+    | "money"
+    | "neutral";
   size?: "sm" | "md" | "lg";
   suffix?: string;
 }
 
-// Determina el color según el valor y el tipo
 function getValueColor(
   type: StatBadgeProps["type"],
   value: string | number,
@@ -22,12 +30,20 @@ function getValueColor(
   }
 
   // yield, winrate, units
-  if (num > 0) return "text-accent";
-  if (num < 0) return "text-danger";
-  return "text-text-muted";
+  if (
+    type === "yield" ||
+    type === "winrate" ||
+    type === "units" ||
+    type === "money"
+  ) {
+    if (num > 0) return "text-accent";
+    if (num < 0) return "text-danger";
+    return "text-text-muted";
+  }
+
+  return "text-text";
 }
 
-// Formatea el valor según el tipo
 function formatValue(
   type: StatBadgeProps["type"],
   value: string | number,
@@ -42,10 +58,14 @@ function formatValue(
     return "—";
   }
 
-  if (type === "yield" || type === "winrate" || type === "units") {
+  if (
+    type === "yield" ||
+    type === "winrate" ||
+    type === "units" ||
+    type === "money"
+  ) {
     const prefix = num > 0 ? "+" : "";
-    const fixed = num.toFixed(1);
-    return `${prefix}${fixed}${suffix ?? ""}`;
+    return `${prefix}${num.toFixed(1)}${suffix ?? ""}`;
   }
 
   if (type === "picks") {

@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth-context";
 
 // Icons
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+import CompanyLogo from "@/app/components/CompanyLogo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -28,7 +29,7 @@ export default function LoginPage() {
 
     try {
       await login(form.email, form.password);
-      router.push("/");
+      router.push("/matches");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error al iniciar sesión");
     } finally {
@@ -41,22 +42,8 @@ export default function LoginPage() {
       <div className="w-full max-w-[420px] animate-slide-up flex flex-col gap-6">
         {/* LOGO */}
         <div className="flex flex-col items-center gap-2 text-center">
-          <Link href="/" className="inline-flex items-center gap-2">
-            <svg
-              width="32"
-              height="32"
-              viewBox="0 0 28 28"
-              className="text-accent"
-            >
-              <polygon
-                points="14,2 17,10 26,10 19,15.5 21.5,24 14,19 6.5,24 9,15.5 2,10 11,10"
-                fill="currentColor"
-              />
-            </svg>
-            <span className="text-2xl font-bold tracking-tight text-text">
-              Pick<span className="text-accent">Verso</span>
-            </span>
-          </Link>
+          <CompanyLogo />
+
           <p className="text-text-muted text-sm mt-1">
             Inicia sesión en tu cuenta
           </p>
@@ -229,7 +216,7 @@ export default function LoginPage() {
       {/* COPYRIGHT */}
       <div className="absolute bottom-5 w-full flex items-center justify-between px-8">
         <span className="text-[11px] text-text-faint">
-          © 2024 PickVerso. La transparencia en el juego.
+          © 2026 PickVerso. La transparencia en el juego.
         </span>
         <div className="flex items-center gap-4">
           <Link

@@ -23,6 +23,7 @@ interface AuthContextType {
   token: string | null;
   logout: () => void;
   login: (email: string, password: string) => Promise<void>;
+  hasRole: (roles: Role[]) => boolean;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -43,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       try {
-        const res = await AuthApi.me(savedToken);
+        const res = await AuthApi.me();
 
         setUser(res.data.user);
         setToken(savedToken);
@@ -70,16 +71,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem(LocalStorageItem.PV_TOKEN);
   };
 
+  const hasRole = (roles: Role[]): boolean => {
+    if (!user) return false;
+    return roles.includes(user.role);
+  };
+
   return (
     <AuthContext.Provider
       value={{
         user,
         token,
         loading,
-        login,
-        logout,
         isAuth: !!user,
         isTipster: user?.role === Role.TIPSTER,
+        login,
+        logout,
+        hasRole,
       }}
     >
       {children}

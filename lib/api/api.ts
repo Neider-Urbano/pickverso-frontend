@@ -1,23 +1,23 @@
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
-interface FetchOptions extends RequestInit {
-  token?: string;
-}
-
 export async function apiFetch<T>(
   endpoint: string,
-  options: FetchOptions = {},
+  options: RequestInit = {},
 ): Promise<T> {
-  const { token, ...fetchOptions } = options;
+  let token: string | undefined;
+
+  if (!token && typeof window !== "undefined") {
+    token = localStorage.getItem("pv_token") ?? undefined;
+  }
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(token && { Authorization: `Bearer ${token}` }),
-    ...(fetchOptions.headers as Record<string, string>),
+    ...(options.headers as Record<string, string>),
   };
 
   const res = await fetch(`${BASE_URL}${endpoint}`, {
-    ...fetchOptions,
+    ...options,
     headers,
   });
 

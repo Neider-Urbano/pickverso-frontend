@@ -1,5 +1,12 @@
+"use client";
+
+// Core
 import Link from "next/link";
+
+// Components
 import Avatar from "./Avatar";
+
+// Api
 import { Pick, StatusPick } from "@/lib/api/PickApi";
 
 interface PickCardProps {

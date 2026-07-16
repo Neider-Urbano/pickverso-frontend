@@ -1,10 +1,13 @@
 "use client";
 
+// Core
+import { toast } from "sonner";
 import { useEffect, useState } from "react";
+
+// Api
 import { Fixture, FixturesApi } from "@/lib/api/FixtureApi";
 
 // ── Helpers ───────────────────────────────────────────────────────────
-
 function formatKickoff(dateStr: string): string {
   return new Date(dateStr).toLocaleTimeString("es-CO", {
     hour: "2-digit",
@@ -47,7 +50,6 @@ const statusLabel: Record<string, { label: string; style: string }> = {
 };
 
 // ── Skeleton ──────────────────────────────────────────────────────────
-
 function FixtureSkeleton() {
   return (
     <div className="p-3 animate-pulse">
@@ -61,7 +63,6 @@ function FixtureSkeleton() {
 }
 
 // ── Tarjeta de partido ────────────────────────────────────────────────
-
 function FixtureCard({ fixture }: { fixture: Fixture }) {
   const status = statusLabel[fixture.status] ?? {
     label: fixture.status,
@@ -136,23 +137,21 @@ function FixtureCard({ fixture }: { fixture: Fixture }) {
   );
 }
 
-// ── Componente principal ──────────────────────────────────────────────
-
 export default function TodayFixtures() {
   const [byLeague, setByLeague] = useState<Record<string, Fixture[]>>({});
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
 
   useEffect(() => {
     FixturesApi.today()
       .then((res) => {
         setByLeague(res.data.byLeague);
+
         // Expandir la primera liga automáticamente
         const firstLeague = Object.keys(res.data.byLeague)[0];
         if (firstLeague) setExpanded(firstLeague);
       })
-      .catch((err) => setError(err.message ?? "Error cargando partidos"))
+      .catch((err) => toast.error(err.message ?? "Error cargando partidos"))
       .finally(() => setLoading(false));
   }, []);
 
@@ -188,11 +187,6 @@ export default function TodayFixtures() {
                 ))}
               </div>
             ))}
-          </div>
-        ) : error ? (
-          <div className="flex flex-col items-center justify-center py-16 gap-3">
-            <span className="text-3xl">⚠️</span>
-            <p className="text-text-muted text-sm">{error}</p>
           </div>
         ) : totalFixtures === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">

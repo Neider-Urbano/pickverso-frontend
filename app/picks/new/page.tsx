@@ -1,10 +1,15 @@
 "use client";
 
+// Core
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/lib/auth-context";
-import { Fixture, FixturesApi } from "@/lib/api/FixtureApi";
+
+// Apis
 import { PicksApi } from "@/lib/api/PickApi";
+import { Fixture, FixturesApi } from "@/lib/api/FixtureApi";
+
+// Utilities
+import { useAuth } from "@/lib/auth-context";
 
 // ── Tipos de apuesta disponibles ─────────────────────────────────────
 
@@ -61,7 +66,7 @@ function FixtureSearch({
 
     const timer = setTimeout(() => {
       setLoading(true);
-      FixturesApi.search(query, token)
+      FixturesApi.search(query)
         .then((res) => setResults(res.data.fixtures))
         .catch(console.error)
         .finally(() => setLoading(false));
@@ -294,25 +299,22 @@ export default function NewPickPage() {
     setSubmitting(true);
 
     try {
-      await PicksApi.create(
-        {
-          matchId: String(form.fixture.fixtureId),
-          matchDate: form.fixture.date,
-          league: form.fixture.league,
-          homeTeam: form.fixture.homeTeam,
-          awayTeam: form.fixture.awayTeam,
-          pickType: form.pickType,
-          pickValue: form.pickValue,
-          odds: parseFloat(form.odds),
-          stake: form.stake,
-          isPremium: form.isPremium,
-          analysis: form.analysis || undefined,
-        },
-        token,
-      );
+      await PicksApi.create({
+        matchId: String(form.fixture.fixtureId),
+        matchDate: form.fixture.date,
+        league: form.fixture.league,
+        homeTeam: form.fixture.homeTeam,
+        awayTeam: form.fixture.awayTeam,
+        pickType: form.pickType,
+        pickValue: form.pickValue,
+        odds: parseFloat(form.odds),
+        stake: form.stake,
+        isPremium: form.isPremium,
+        analysis: form.analysis || undefined,
+      });
 
       // Redirigir al perfil propio
-      router.push(`/tipsters/${(await import("@/lib/auth-context")).useAuth}`);
+      router.push(`/tipsters/profile`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error publicando el pick");
     } finally {

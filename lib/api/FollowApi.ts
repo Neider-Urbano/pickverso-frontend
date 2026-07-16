@@ -1,17 +1,17 @@
 import { apiFetch } from "./api";
 import { PaginatedPicks } from "./PickApi";
-import { TipsterProfile } from "./TipsterApi";
+import { ITipsterProfile } from "./TipsterApi";
 
 export const FollowsApi = {
-  follow: (tipsterId: string, token: string) =>
-    apiFetch(`/api/follows/${tipsterId}`, { method: "POST", token }),
+  follow: (tipsterId: string) =>
+    apiFetch(`/api/follows/${tipsterId}`, { method: "POST" }),
 
-  unfollow: (tipsterId: string, token: string) =>
-    apiFetch(`/api/follows/${tipsterId}`, { method: "DELETE", token }),
+  unfollow: (tipsterId: string) =>
+    apiFetch(`/api/follows/${tipsterId}`, { method: "DELETE" }),
 
-  feed: (token: string) =>
+  feed: () =>
     apiFetch<{
       success: boolean;
-      data: { tipsters: TipsterProfile[]; feed: PaginatedPicks };
-    }>("/api/follows", { token }),
+      data: { tipsters: ITipsterProfile[]; feed: PaginatedPicks };
+    }>("/api/follows"),
 };

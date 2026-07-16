@@ -1,16 +1,23 @@
 "use client";
 
+// Core
 import Link from "next/link";
-import { Pick } from "@/lib/api/PickApi";
-import { Pagination } from "@/lib/api/api";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { useAuth } from "@/lib/auth-context";
-import Avatar from "@/app/components/Avatar";
-import StatRow from "@/app/components/StatRow";
+
+// Apis
+import { Pick } from "@/lib/api/PickApi";
+import { Pagination } from "@/lib/api/api";
 import { FollowsApi } from "@/lib/api/FollowApi";
+import { TipsterApi, ITipsterProfile } from "@/lib/api/TipsterApi";
+
+// Utilities
+import { useAuth } from "@/lib/auth-context";
+
+// Components
+import Avatar from "@/app/components/Avatar";
+import TipsterStatRow from "@/app/components/TipsterStatRow";
 import PickCard from "@/app/components/PickCard";
-import { TipsterApi, TipsterProfile } from "@/lib/api/TipsterApi";
 
 // ── Skeleton ──────────────────────────────────────────────────────────
 
@@ -66,10 +73,10 @@ function FollowButton({
     setLoading(true);
     try {
       if (isFollowing) {
-        await FollowsApi.unfollow(tipsterId, token);
+        await FollowsApi.unfollow(tipsterId);
         onToggle(false);
       } else {
-        await FollowsApi.follow(tipsterId, token);
+        await FollowsApi.follow(tipsterId);
         onToggle(true);
       }
     } catch (err) {
@@ -126,7 +133,7 @@ export default function TipsterProfilePage() {
   const { username } = useParams<{ username: string }>();
   const { user: me } = useAuth();
 
-  const [tipster, setTipster] = useState<TipsterProfile | null>(null);
+  const [tipster, setTipster] = useState<ITipsterProfile | null>(null);
   const [picks, setPicks] = useState<Pick[]>([]);
   const [pagination, setPagination] = useState<Pagination | null>(null);
   const [filter, setFilter] = useState<PickFilter>("all");
@@ -141,15 +148,15 @@ export default function TipsterProfilePage() {
     setLoading(true);
     setError(null);
 
-    TipsterApi.profile(username)
-      .then((res) => {
-        setTipster(res.data.tipster);
-        setPicks(res.data.picks.items);
-        setPagination(res.data.picks.pagination);
-        setIsFollowing(res.data.tipster.isFollowing);
-      })
-      .catch((err) => setError(err.message ?? "Tipster no encontrado"))
-      .finally(() => setLoading(false));
+    // TipsterApi.profile(username)
+    //   .then((res) => {
+    //     setTipster(res.data.tipster);
+    //     setPicks(res.data.picks.items);
+    //     setPagination(res.data.picks.pagination);
+    //     setIsFollowing(res.data.tipster.isFollowing);
+    //   })
+    //   .catch((err) => setError(err.message ?? "Tipster no encontrado"))
+    //   .finally(() => setLoading(false));
   }, [username]);
 
   // Cargar picks con filtro y paginación
@@ -162,15 +169,15 @@ export default function TipsterProfilePage() {
       try {
         setPicksLoading(true);
 
-        const res = await TipsterApi.profile(username, {
-          picksPage: page,
-          picksLimit: 10,
-        });
+        // const res = await TipsterApi.profile(username, {
+        //   picksPage: page,
+        //   picksLimit: 10,
+        // });
 
-        if (!cancelled) {
-          setPicks(res.data.picks.items);
-          setPagination(res.data.picks.pagination);
-        }
+        // if (!cancelled) {
+        //   setPicks(res.data.picks.items);
+        //   setPagination(res.data.picks.pagination);
+        // }
       } finally {
         if (!cancelled) {
           setPicksLoading(false);
@@ -278,7 +285,7 @@ export default function TipsterProfilePage() {
 
               {/* Stats */}
               {stats && (
-                <StatRow
+                <TipsterStatRow
                   yield={Number(stats.yield)}
                   winRate={Number(stats.winRate)}
                   totalPicks={stats.totalPicks}

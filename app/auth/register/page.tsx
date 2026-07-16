@@ -26,6 +26,7 @@ import { AuthApi, Role } from "@/lib/api/AuthApi";
 
 // Contexts
 import { useAuth } from "@/lib/auth-context";
+import CompanyLogo from "@/app/components/CompanyLogo";
 
 interface FormState {
   email: string;
@@ -85,22 +86,8 @@ export default function RegisterPage() {
     <main className="min-h-screen bg-bg flex flex-col items-center justify-center px-4 py-12">
       {/* HEADER */}
       <div className="mb-7 flex flex-col items-center gap-2 text-center">
-        <Link href="/" className="inline-flex items-center gap-2">
-          <svg
-            width="32"
-            height="32"
-            viewBox="0 0 28 28"
-            className="text-accent"
-          >
-            <polygon
-              points="14,2 17,10 26,10 19,15.5 21.5,24 14,19 6.5,24 9,15.5 2,10 11,10"
-              fill="currentColor"
-            />
-          </svg>
-          <span className="text-2xl font-bold tracking-tight text-text">
-            Pick<span className="text-accent">Verso</span>
-          </span>
-        </Link>
+        <CompanyLogo />
+
         <h1 className="text-2xl font-bold text-text mt-1">
           Crea tu cuenta gratis
         </h1>

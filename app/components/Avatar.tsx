@@ -1,3 +1,5 @@
+"use client";
+
 interface AvatarProps {
   username: string;
   avatarUrl?: string | null;
@@ -6,8 +8,6 @@ interface AvatarProps {
   isVerified?: boolean;
 }
 
-// Genera un color de fondo único por username
-// para que cada usuario sin foto tenga su propio color
 function getUserColor(username: string): string {
   const colors = [
     "#00D4AA",

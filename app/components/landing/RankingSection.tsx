@@ -1,10 +1,16 @@
 "use client";
 
+// Core
 import Link from "next/link";
-import Avatar from "../Avatar";
-import StatRow from "../StatRow";
+import { toast } from "sonner";
 import { useEffect, useState } from "react";
+
+// Api
 import { TipsterApi, TipsterRanking } from "@/lib/api/TipsterApi";
+
+// Components
+import Avatar from "../Avatar";
+import TipsterStatRow from "../TipsterStatRow";
 
 type OrderBy = "yield" | "winRate" | "totalPicks" | "unitsWon";
 
@@ -88,7 +94,7 @@ function TipsterRow({
 
       {/* Stats — desktop */}
       <div className="hidden md:block">
-        <StatRow
+        <TipsterStatRow
           yield={yieldVal}
           winRate={Number(tipster.winRate)}
           totalPicks={tipster.totalPicks}
@@ -131,7 +137,6 @@ export default function RankingSection() {
   const [tipsters, setTipsters] = useState<TipsterRanking[]>([]);
   const [orderBy, setOrderBy] = useState<OrderBy>("yield");
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -139,7 +144,6 @@ export default function RankingSection() {
     const loadRanking = async () => {
       try {
         setLoading(true);
-        setError(null);
 
         const res = await TipsterApi.ranking({
           orderBy,
@@ -151,7 +155,7 @@ export default function RankingSection() {
         }
       } catch (err: unknown) {
         if (!cancelled) {
-          setError(
+          toast.error(
             err instanceof Error ? err.message : "Error cargando el ranking",
           );
         }
@@ -233,17 +237,6 @@ export default function RankingSection() {
               <TipsterRowSkeleton key={i} />
             ))}
           </div>
-        ) : error ? (
-          <div className="flex flex-col items-center justify-center py-16 gap-3">
-            <span className="text-3xl">⚠️</span>
-            <p className="text-text-muted text-sm">{error}</p>
-            <button
-              onClick={() => setOrderBy(orderBy)}
-              className="text-xs text-accent hover:underline"
-            >
-              Reintentar
-            </button>
-          </div>
         ) : tipsters.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
             <span className="text-3xl">📊</span>
@@ -264,7 +257,7 @@ export default function RankingSection() {
         )}
 
         {/* Footer con link al ranking completo */}
-        {!loading && !error && tipsters.length > 0 && (
+        {!loading && tipsters.length > 0 && (
           <div className="px-4 py-3 border-t border-border bg-bg text-center">
             <Link
               href="/ranking"

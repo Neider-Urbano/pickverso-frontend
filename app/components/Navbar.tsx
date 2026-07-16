@@ -1,28 +1,49 @@
 "use client";
 
+// Core
 import Link from "next/link";
+import { LogOut } from "lucide-react";
 import { useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+
+// Context
 import { useAuth } from "@/lib/auth-context";
 import { HIDDEN_NAVBAR_PREFIXES } from "@/lib/utils/routes.utils";
-import { LogOut } from "lucide-react";
+
+// Components
+import CompanyLogo from "./CompanyLogo";
+import { Role } from "@/lib/api/AuthApi";
 
 export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, logout, isAuth, isTipster } = useAuth();
+  const { user, logout, isAuth, hasRole } = useAuth();
 
   const [menuOpen, setMenuOpen] = useState(false);
 
   const navLinks = [
-    { href: "/", label: "Ranking" },
+    { href: "/", label: "Ranking", onlyGuest: true },
+    { href: "/matches", label: "Matches", protected: true },
+    { href: "/ranking", label: "Ranking", protected: true },
+    { href: "/tipsters", label: "Tipsters", protected: true },
+    {
+      href: "/picks",
+      label: "Picks",
+      allowedRoles: [Role.BETTOR],
+    },
     { href: "/feed", label: "Mi Feed", protected: true },
-    { href: "/picks/new", label: "Publicar pick", onlyTipster: true },
+    {
+      href: "/picks/new",
+      label: "Publicar pick",
+      allowedRoles: [Role.TIPSTER],
+    },
   ];
 
   const visibleLinks = navLinks.filter((link) => {
-    if (link.onlyTipster) return isTipster;
+    if (link.onlyGuest) return !isAuth;
     if (link.protected) return isAuth;
+    if (link.allowedRoles && link.allowedRoles.length > 0)
+      return hasRole(link.allowedRoles);
     return true;
   });
 
@@ -40,11 +61,7 @@ export default function Navbar() {
       <div className="mx-auto max-w-6xl px-4">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group">
-            <span className="text-lg font-bold tracking-tight">
-              Pick<span className="text-accent">Verso</span>
-            </span>
-          </Link>
+          <CompanyLogo logoClassName="24" textClassName="text-md" />
 
           {/* Links — desktop */}
           <div className="hidden items-center gap-6 md:flex">
@@ -62,13 +79,12 @@ export default function Navbar() {
               </Link>
             ))}
           </div>
-
           {/* Auth — desktop */}
           <div className="hidden items-center gap-3 md:flex">
             {isAuth ? (
               <div className="flex items-center gap-1 rounded-pill border border-border py-1 pl-1 pr-1.5">
                 <Link
-                  href={`/tipsters/${user?.username}`}
+                  href={`/profile`}
                   className="group flex items-center gap-2 rounded-pill px-1.5 py-1 transition-colors hover:bg-surface"
                 >
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 text-xs font-bold text-accent ring-1 ring-accent/30">
@@ -108,7 +124,6 @@ export default function Navbar() {
               </div>
             )}
           </div>
-
           {/* Hamburger — mobile */}
           <button
             onClick={() => setMenuOpen(!menuOpen)}
@@ -146,7 +161,7 @@ export default function Navbar() {
                 {isAuth ? (
                   <>
                     <Link
-                      href={`/tipsters/${user?.username}`}
+                      href={`/profile`}
                       onClick={() => setMenuOpen(false)}
                       className="flex items-center gap-2"
                     >

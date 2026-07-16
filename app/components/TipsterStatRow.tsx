@@ -1,6 +1,9 @@
+"use client";
+
+// Components
 import StatBadge from "./StatBadge";
 
-interface StatRowProps {
+interface TipsterStatRowProps {
   yield: number;
   winRate: number;
   totalPicks: number;
@@ -9,14 +12,14 @@ interface StatRowProps {
   size?: "sm" | "md" | "lg";
 }
 
-export default function StatRow({
+export default function TipsterStatRow({
   yield: yieldVal,
   winRate,
   totalPicks,
   unitsWon,
   streak,
   size = "md",
-}: StatRowProps) {
+}: TipsterStatRowProps) {
   return (
     <div className="flex flex-wrap gap-2">
       <StatBadge
