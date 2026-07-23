@@ -10,11 +10,18 @@ export async function apiFetch<T>(
     token = localStorage.getItem("pv_token") ?? undefined;
   }
 
+  const isFormData = options.body instanceof FormData;
+
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+    ...(!isFormData && { "Content-Type": "application/json" }),
     ...(token && { Authorization: `Bearer ${token}` }),
     ...(options.headers as Record<string, string>),
   };
+
+  if (isFormData) {
+    delete headers["Content-Type"];
+    delete headers["content-type"];
+  }
 
   const res = await fetch(`${BASE_URL}${endpoint}`, {
     ...options,

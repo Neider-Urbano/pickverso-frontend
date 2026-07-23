@@ -8,11 +8,13 @@ import {
   useContext,
   createContext,
 } from "react";
+import Cookies from "js-cookie";
 
 // Api
 import { AuthApi, Role, User } from "./api/AuthApi";
 
 // Utils
+import { COOKIE_TOKEN_KEY } from "@/middleware";
 import { LocalStorageItem } from "./utils/local-storage.util";
 
 interface AuthContextType {
@@ -22,6 +24,7 @@ interface AuthContextType {
   isTipster: boolean;
   token: string | null;
   logout: () => void;
+  refreshUser: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   hasRole: (roles: Role[]) => boolean;
 }
@@ -33,26 +36,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const clearAuthData = () => {
+    setUser(null);
+    setToken(null);
+    localStorage.removeItem(LocalStorageItem.PV_TOKEN);
+    Cookies.remove(COOKIE_TOKEN_KEY);
+  };
+
+  const refreshUser = async () => {
+    const savedToken = localStorage.getItem(LocalStorageItem.PV_TOKEN);
+
+    if (!savedToken) {
+      clearAuthData();
+      return;
+    }
+
+    try {
+      const res = await AuthApi.me();
+      setUser(res.data.user);
+      setToken(savedToken);
+
+      Cookies.set(COOKIE_TOKEN_KEY, savedToken, {
+        expires: 7,
+        sameSite: "lax",
+      });
+    } catch {
+      clearAuthData();
+    }
+  };
+
   // Recuperar sesión del localStorage al cargar
   useEffect(() => {
     const init = async () => {
-      const savedToken = localStorage.getItem(LocalStorageItem.PV_TOKEN);
-
-      if (!savedToken) {
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const res = await AuthApi.me();
-
-        setUser(res.data.user);
-        setToken(savedToken);
-      } catch {
-        localStorage.removeItem(LocalStorageItem.PV_TOKEN);
-      } finally {
-        setLoading(false);
-      }
+      await refreshUser();
+      setLoading(false);
     };
 
     init();
@@ -60,15 +77,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string) => {
     const res = await AuthApi.login({ email, password });
+    const newToken = res.data.token;
+
     setUser(res.data.user);
-    setToken(res.data.token);
-    localStorage.setItem(LocalStorageItem.PV_TOKEN, res.data.token);
+    setToken(newToken);
+
+    localStorage.setItem(LocalStorageItem.PV_TOKEN, newToken);
+
+    Cookies.set(COOKIE_TOKEN_KEY, newToken, {
+      expires: 7,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    });
   };
 
   const logout = () => {
-    setUser(null);
-    setToken(null);
-    localStorage.removeItem(LocalStorageItem.PV_TOKEN);
+    clearAuthData();
   };
 
   const hasRole = (roles: Role[]): boolean => {
@@ -87,6 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         logout,
         hasRole,
+        refreshUser,
       }}
     >
       {children}

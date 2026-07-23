@@ -35,7 +35,9 @@ export default function ProfilePage() {
     }
   }, [user]);
 
-  if (!user || !profile) {
+  if (loading) {
+    return <LoadingScreen text="Cargando perfil..." />;
+  } else if (!user || !profile) {
     return (
       <EmptyState
         href="/"
@@ -44,10 +46,6 @@ export default function ProfilePage() {
         title="No se pudo cargar el perfil"
       />
     );
-  }
-
-  if (loading) {
-    return <LoadingScreen text="Cargando perfil..." />;
   }
 
   return isTipster ? (

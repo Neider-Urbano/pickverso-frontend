@@ -1,43 +1,82 @@
 "use client";
 
 // Core
-import { useState } from "react";
+import { toast } from "sonner";
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 // Context
 import { useAuth } from "@/lib/auth-context";
 
 // Components
+import ChangeAvatarModal from "./ChangeAvatarModal";
 import ChangePasswordModal from "./ChangePasswordModal";
+import ConfirmDialog from "@/app/components/ConfirmDialog";
 
-interface Props {
+// Api
+import { UpdateProfileUser, UserApi } from "@/lib/api/UserApi";
+
+interface ProfileTabProps {
   isTipster: boolean;
 }
 
-export default function ProfileTab({ isTipster }: Props) {
-  const { user } = useAuth();
+export default function ProfileTab({ isTipster }: ProfileTabProps) {
+  const router = useRouter();
+  const { user, refreshUser, logout } = useAuth();
 
-  const [form, setForm] = useState({
-    username: user?.username ?? "",
-    bio: "",
-    subscriptionPrice: "",
-  });
   const [loading, setLoading] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [showAvatarModal, setShowAvatarModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
+  const [form, setForm] = useState<UpdateProfileUser>({
+    bio: "",
+    username: "",
+    subscriptionPrice: undefined,
+  });
 
   const handleSave = async () => {
     setLoading(true);
+
     try {
-      // placeholder — conectar con PATCH /api/profile
-      await new Promise((r) => setTimeout(r, 800));
+      await UserApi.update(form);
+
+      toast.success("Perfil actualizado");
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof Error ? err.message : "No se logro actualizar tu perfil",
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDeleteAccount = () => {
-    // placeholder — confirmar y llamar DELETE /api/profile
-    console.log("Delete account");
+  const handleDeleteAccount = async () => {
+    setLoading(true);
+
+    try {
+      await UserApi.accountInactive();
+      toast.success("Tu cuenta fue desactivada exitosamente");
+
+      logout();
+      router.push("/");
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof Error ? err.message : "No se logro desactivar tu cuenta",
+      );
+    } finally {
+      setLoading(false);
+    }
   };
+
+  useEffect(() => {
+    setForm({
+      bio: user?.bio || "",
+      username: user?.username ?? "",
+      subscriptionPrice: user?.subscriptionPrice,
+    });
+  }, [user]);
 
   return (
     <>
@@ -45,12 +84,28 @@ export default function ProfileTab({ isTipster }: Props) {
         <ChangePasswordModal onClose={() => setShowPasswordModal(false)} />
       )}
 
+      {showAvatarModal && (
+        <ChangeAvatarModal
+          onClose={() => setShowAvatarModal(false)}
+          onSuccess={() => {
+            if (refreshUser) refreshUser();
+          }}
+        />
+      )}
+
       {/* ── Profile picture ── */}
       <div className="rounded-card bg-bg-card border border-border p-6 flex flex-col gap-5">
         <div className="flex items-center gap-4">
-          {/* Avatar placeholder */}
-          <div className="w-16 h-16 rounded-full bg-bg-hover border border-border flex items-center justify-center shrink-0 overflow-hidden">
-            {user?.username ? (
+          {/* Renderizado de Avatar */}
+          <div className="w-16 h-16 rounded-full bg-bg-hover border border-border flex items-center justify-center shrink-0 overflow-hidden relative">
+            {user?.avatarUrl ? (
+              <Image
+                fill
+                src={user.avatarUrl}
+                className="object-cover"
+                alt={user.username || "Avatar"}
+              />
+            ) : user?.username ? (
               <span className="text-xl font-bold text-accent uppercase">
                 {user.username[0]}
               </span>
@@ -65,11 +120,11 @@ export default function ProfileTab({ isTipster }: Props) {
               PNG, JPG or GIF. Max size 2MB.
             </p>
             <div className="flex items-center gap-2 mt-1">
-              <button className="px-3 py-1.5 rounded-lg bg-bg-hover border border-border text-xs font-medium text-text hover:border-accent hover:text-accent transition-colors">
+              <button
+                onClick={() => setShowAvatarModal(true)} // 👈 Dispara el modal
+                className="px-3 py-1.5 rounded-lg bg-bg-hover border border-border text-xs font-medium text-text hover:border-accent hover:text-accent transition-colors"
+              >
                 Upload New Photo
-              </button>
-              <button className="px-3 py-1.5 rounded-lg text-xs font-medium text-danger hover:bg-danger/10 transition-colors">
-                Remove
               </button>
             </div>
           </div>
@@ -149,18 +204,20 @@ export default function ProfileTab({ isTipster }: Props) {
                   $
                 </span>
                 <input
-                  type="number"
                   min={0}
                   step={0.01}
+                  type="number"
                   placeholder="49.99"
-                  value={form.subscriptionPrice}
+                  value={form.subscriptionPrice ?? ""}
+                  className="w-full rounded-lg bg-bg border border-border pl-7 pr-4 py-2.5 text-sm text-text placeholder:text-text-faint focus:outline-none focus:border-accent transition-colors h-[44px]"
                   onChange={(e) =>
                     setForm((f) => ({
                       ...f,
-                      subscriptionPrice: e.target.value,
+                      subscriptionPrice: e.target.value
+                        ? Number(e.target.value)
+                        : undefined,
                     }))
                   }
-                  className="w-full rounded-lg bg-bg border border-border pl-7 pr-4 py-2.5 text-sm text-text placeholder:text-text-faint focus:outline-none focus:border-accent transition-colors h-[44px]"
                 />
               </div>
               <p className="text-[11px] text-text-faint">
@@ -189,9 +246,9 @@ export default function ProfileTab({ isTipster }: Props) {
           <button
             onClick={() =>
               setForm({
-                username: user?.username ?? "",
                 bio: "",
-                subscriptionPrice: "",
+                username: user?.username ?? "",
+                subscriptionPrice: undefined,
               })
             }
             className="px-5 py-2 rounded-pill border border-border text-sm text-text-muted hover:border-accent hover:text-accent transition-colors"
@@ -218,12 +275,26 @@ export default function ProfileTab({ isTipster }: Props) {
           </p>
         </div>
         <button
-          onClick={handleDeleteAccount}
-          className="shrink-0 px-4 py-2 rounded-pill bg-danger text-xs font-bold text-white hover:opacity-90 transition-opacity"
+          disabled={loading}
+          onClick={() => setShowDeleteModal(true)}
+          className="shrink-0 px-4 py-2 rounded-pill bg-danger text-xs font-bold text-white hover:opacity-90 transition-opacity cursor-pointer"
         >
           Delete
         </button>
       </div>
+
+      <ConfirmDialog
+        loading={loading}
+        title="Eliminar cuenta"
+        confirmLabel="Eliminar"
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        message="¿Estás seguro de que deseas eliminar tu cuenta? Esta acción no se puede deshacer."
+        onConfirm={() => {
+          setShowDeleteModal(false);
+          handleDeleteAccount();
+        }}
+      />
     </>
   );
 }

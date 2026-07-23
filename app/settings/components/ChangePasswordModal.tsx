@@ -2,21 +2,27 @@
 
 import { useState } from "react";
 import { Eye, EyeOff, X } from "lucide-react";
+import { UserApi } from "@/lib/api/UserApi";
+import { toast } from "sonner";
 
-interface Props {
+interface ChangePasswordModalProps {
   onClose: () => void;
 }
 
-export default function ChangePasswordModal({ onClose }: Props) {
+export default function ChangePasswordModal({
+  onClose,
+}: ChangePasswordModalProps) {
+  const [showNext, setShowNext] = useState(false);
+  const [showCurrent, setShowCurrent] = useState(false);
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   const [form, setForm] = useState({
     current: "",
     next: "",
     confirm: "",
   });
-  const [showCurrent, setShowCurrent] = useState(false);
-  const [showNext, setShowNext] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async () => {
     setError(null);
@@ -25,6 +31,7 @@ export default function ChangePasswordModal({ onClose }: Props) {
       setError("Las contraseñas no coinciden");
       return;
     }
+
     if (form.next.length < 8) {
       setError("La contraseña debe tener al menos 8 caracteres");
       return;
@@ -32,9 +39,13 @@ export default function ChangePasswordModal({ onClose }: Props) {
 
     setLoading(true);
     try {
-      // placeholder — conectar con PATCH /api/profile/password
-      await new Promise((r) => setTimeout(r, 800));
+      await UserApi.updatePassword({
+        newPassword: form.next,
+        currentPassword: form.current,
+      });
+
       onClose();
+      toast.success("Contraseña actualizada correctamente");
     } catch {
       setError("Error al cambiar la contraseña");
     } finally {
