@@ -1,7 +1,7 @@
 "use client";
 
 // Core
-import { Spinner } from "@nextui-org/react";
+import { ThinkingOrb } from "thinking-orbs";
 
 interface LoadingScreenProps {
   text?: string;
@@ -11,12 +11,14 @@ export default function LoadingScreen({
   text = "Cargando...",
 }: LoadingScreenProps) {
   return (
-    <div className="min-h-screen bg-bg flex flex-col items-center justify-center gap-4 transition-all duration-300">
-      <div className="relative flex items-center justify-center">
-        <Spinner size="lg" color="primary" />
-
-        <div className="absolute w-12 h-12 rounded-full bg-accent/10 animate-ping" />
-      </div>
+    <div className="min-h-screen bg-bg flex items-center justify-center gap-2 transition-all duration-300">
+      <ThinkingOrb
+        size={64}
+        speed={1.5}
+        paused={false}
+        state="solving"
+        aria-label={text}
+      />
 
       <p className="text-sm font-medium text-text-muted tracking-wide animate-pulse">
         {text}
