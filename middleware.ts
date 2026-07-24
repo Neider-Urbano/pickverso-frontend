@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export const COOKIE_TOKEN_KEY = "cookie_token";
-const PUBLIC_ROUTES = ["/", "/auth/login", "/auth/recovery", "/register"];
+const PUBLIC_ROUTES = ["/", "/auth/login", "/auth/recovery", "/auth/register"];
 
 export function middleware(request: NextRequest) {
   const token = request.cookies.get(COOKIE_TOKEN_KEY)?.value;

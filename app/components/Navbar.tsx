@@ -115,6 +115,7 @@ export default function Navbar() {
                 >
                   Ingresar
                 </Link>
+
                 <Link
                   href="/auth/register"
                   className="rounded-pill bg-accent px-4 py-1.5 text-sm font-semibold text-bg hover:bg-accent-dim transition-colors"
